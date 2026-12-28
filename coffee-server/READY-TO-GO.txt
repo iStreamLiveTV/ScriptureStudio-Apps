@@ -16,8 +16,9 @@ You only copy, paste and click.
    .dmg and the Setup.exe.
 8  Google Drive → open the folder "Scripture Studio installers (private)" (made by setup)
    → upload the .dmg and the Setup.exe.  Nothing else to change.
-9  buymeacoffee.com → Settings → Webhooks → Create → paste link ② → tick new coffees,
-   Extras, refunds → Save → Send test.
+9  NO WEBHOOK NEEDED: go to developers.buymeacoffee.com/dashboard → Create New Token (read-only is fine)
+   → copy it → paste it in Code.gs at BMC_TOKEN → Save → Run setup again (allow the new permission).
+   The log says "Checking Buy Me a Coffee every 5 minutes". (If you do have the Webhooks page, link ② works too.)
 10 Back in the script: pick "testCoffee" → Run.  The email comes to YOU → Download →
    install → Activate.  Done!
 

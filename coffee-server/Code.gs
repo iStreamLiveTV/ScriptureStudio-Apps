@@ -24,6 +24,9 @@ const CONFIG = {
   SUPPORT_PHONE: '619-358-5862',
   SUPPORT_SITE: 'https://istreamlive.net',
   COFFEE_PAGE: 'https://buymeacoffee.com/istreamlive',
+  // No webhook page? Paste your Buy Me a Coffee API token here (developers.buymeacoffee.com → Create token).
+  // The script then checks for new coffees by itself every 5 minutes.
+  BMC_TOKEN: 'PASTE_YOUR_TOKEN_HERE',
   OWNER_EMAIL: 'me',                   // 'me' = your Google account email gets a note for every coffee and unlock ('' = off)
 };
 // ──────────────────────────────────────────────────────────────────────
@@ -46,6 +49,8 @@ function setup() {
   if (!p.getProperty('TEMP_FOLDER')) p.setProperty('TEMP_FOLDER', DriveApp.createFolder(CONFIG.PRODUCT + ' downloads (temporary — do not share)').getId());
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'cleanup').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('cleanup').timeBased().everyMinutes(10).create();
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'checkCoffees').forEach(t => ScriptApp.deleteTrigger(t));
+  if (hasToken_()) { checkCoffees(true); ScriptApp.newTrigger('checkCoffees').timeBased().everyMinutes(5).create(); Logger.log('✓ Checking Buy Me a Coffee every 5 minutes.'); }
   Logger.log('✓ Setup done.');
   Logger.log('Your Sheet: ' + SpreadsheetApp.openById(p.getProperty('SHEET_ID')).getUrl());
   Logger.log('Upload your .dmg and Setup.exe here: ' + DriveApp.getFolderById(p.getProperty('INSTALLERS')).getUrl());
@@ -134,6 +139,41 @@ function issue_(email, name, amount, coffeeId, note) {
 }
 /** Give a free copy by hand: put their email here and press Run ▶ giveCopy */
 function giveCopy() { issue_('someone@example.com', 'Friend', 0, 'manual-' + Date.now(), 'given by hand'); }
+
+// ─────────────── 1b) no webhook needed: check Buy Me a Coffee every 5 minutes ───────────────
+function hasToken_() { return CONFIG.BMC_TOKEN && !/PASTE_/.test(CONFIG.BMC_TOKEN); }
+function bmc_(path) {
+  const res = UrlFetchApp.fetch('https://developers.buymeacoffee.com/api/v1/' + path, { headers: { Authorization: 'Bearer ' + CONFIG.BMC_TOKEN }, muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) { Logger.log('Buy Me a Coffee said ' + res.getResponseCode() + ' for ' + path + ': ' + res.getContentText().slice(0, 200)); return []; }
+  const j = JSON.parse(res.getContentText() || '{}');
+  return Array.isArray(j.data) ? j.data : (Array.isArray(j) ? j : []);
+}
+/** Runs every 5 minutes. The first run only remembers the coffees you already had (no emails for old ones). */
+function checkCoffees(firstRun) {
+  if (!hasToken_()) return;
+  const p = PropertiesService.getScriptProperties();
+  const seen = JSON.parse(p.getProperty('SEEN') || '[]'), had = p.getProperty('SEEN') !== null;
+  const items = [];
+  bmc_('supporters').forEach(x => items.push({ id: 'bmc-' + find_(x, ['support_id', 'id']), x,
+    amount: Number(find_(x, ['support_coffee_price']) || 0) * Number(find_(x, ['support_coffees']) || 1) || Number(find_(x, ['amount']) || 0),
+    refunded: String(find_(x, ['is_refunded', 'refunded']) || '') === 'true' || find_(x, ['is_refunded']) === 1 }));
+  bmc_('extras').forEach(x => items.push({ id: 'bmcx-' + find_(x, ['purchase_id', 'id']), x,
+    amount: Number(find_(x, ['purchase_amount', 'amount', 'price']) || 0), refunded: String(find_(x, ['purchase_is_revoked', 'is_revoked']) || '') === '1' }));
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    for (const it of items) {
+      if (seen.indexOf(it.id) >= 0) continue;
+      seen.push(it.id);
+      if (firstRun === true || !had || it.refunded) continue;            // old coffees: just remember them
+      const email = String(find_(it.x, ['payer_email', 'supporter_email', 'email'])).trim().toLowerCase();
+      const name = String(find_(it.x, ['supporter_name', 'payer_name', 'name']) || '');
+      if (!email || findRow_('Coffee ID', it.id)) continue;
+      if (it.amount && it.amount < CONFIG.MIN_AMOUNT) { notifyOwner_('Small coffee (not unlocked)', email + ' — $' + it.amount); continue; }
+      issue_(email, name, it.amount, it.id, '');
+    }
+  } finally { lock.releaseLock(); }
+  p.setProperty('SEEN', JSON.stringify(seen.slice(-800)));
+}
 
 // ─────────────── 2) pages + 3) the app's unlock check ───────────────
 function doGet(e) {
