@@ -15,6 +15,7 @@
     "src/**/*",
     "web/**/*",
     "build/icon.png",
+    "build/icon-free.png",
     "package.json",
     "EULA.txt"
   ],
@@ -25,7 +26,7 @@
   "afterPack": "build/afterPack.js",
   "mac": {
     "category": "public.app-category.video",
-    "icon": "build/icon.png",
+    "icon": "build/icon-free.png",
     "hardenedRuntime": false,
     "target": [
       {
@@ -64,7 +65,7 @@
     }
   },
   "win": {
-    "icon": "build/icon.png",
+    "icon": "build/icon-free.png",
     "signAndEditExecutable": false,
     "target": [
       {

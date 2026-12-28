@@ -14,7 +14,7 @@ const netinfo = require('./netinfo');
 const ndiLib = require('./ndi/lib');
 
 const ROOT = path.join(__dirname, '..');
-const ICON = path.join(ROOT, 'build', 'icon.png');
+const ICON = path.join(ROOT, 'build', config.edition === 'free' ? 'icon-free.png' : 'icon.png');
 let license, settings, bridge, tray;
 let panelWin = null, consoleWin = null, activateWin = null;
 const outputs = new Map();

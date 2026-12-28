@@ -34,6 +34,7 @@
       "src/**/*",
       "web/**/*",
       "build/icon.png",
+      "build/icon-free.png",
       "package.json",
       "EULA.txt"
     ],

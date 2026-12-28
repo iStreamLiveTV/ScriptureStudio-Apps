@@ -48,6 +48,7 @@ api.info().then(i => {
   $('ph').textContent = i.support.phone; $('site').onclick = () => api.open(i.support.website);
   if (i.edition === 'free') {          // Scripture Studio (free): unlocked by Buy Me a Coffee
     document.title = 'Unlock — Scripture Studio';
+    document.querySelector('.icon').src = '../../build/icon-free.png';
     $('ttl').textContent = 'Scripture Studio';
     $('sub').innerHTML = 'Bible verses, songs, pictures and timers for your projector, OBS, vMix and Ecamm.<br><b style="color:#ffd27a">Buy me a coffee to unlock it on this computer.</b>';
     $('feat').innerHTML = '<span>Projector</span><span>OBS · vMix · Ecamm</span><span>Songs</span><span>Timers</span><span>Mac &amp; Windows</span>';
