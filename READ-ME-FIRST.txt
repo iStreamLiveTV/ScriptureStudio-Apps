@@ -1,0 +1,287 @@
+SCRIPTURE STUDIO — Bible display for OBS
+==========================================
+Created by David M · iStream Live — https://istreamlive.net
+© 2026 David M / iStream Live. All rights reserved.
+
+Files (keep them all in the SAME folder, e.g. C:\ScriptureStudio\):
+  Scripture-Studio.html                  -> the control panel
+  Scripture-Studio-Display.html          -> what viewers see (OBS source / projector)
+  Start Scripture Studio (Windows).bat   -> opens the panel in Chrome/Edge (PC)
+  Start Scripture Studio (Mac).command   -> opens the panel in Chrome/Edge (Mac)
+  Start Bridge for Ecamm (Mac).command   -> for Ecamm Live / Wirecast / mimoLive (Mac)
+  bridge.pl                              -> the Bridge itself (used by the file above)
+
+
+A) PROJECTOR OR TV — NO OBS NEEDED (Mac & PC)
+----------------------------------------------
+1) Connect the projector / TV and make it an EXTENDED screen (not Mirror):
+     HDMI / USB-C ......... Windows: Win+P -> Extend
+                            Mac: System Settings -> Displays -> Use as: Extended display
+     Apple TV (AirPlay) ... Mac: Control Center -> Screen Mirroring -> your Apple TV
+                            -> "Use As Separate Display"
+     Wireless (Miracast) .. Windows: Win+K -> pick the TV -> then Win+P -> Extend
+     Chromecast / Google TV: open the projector window, right-click it -> Cast...
+2) Double-click "Start Scripture Studio (Windows).bat" or "(Mac).command".
+     Needs Google Chrome or Microsoft Edge (Safari/Firefox cannot list screens).
+     Mac, first time: right-click the file -> Open -> Open.
+3) Click "Project" (or press P) -> Settings -> Screens opens.
+   Press "Detect screens" and click "Allow" once.
+   Every connected screen is listed and drawn like your display arrangement.
+   "Identify screens" shows a big number on each one.
+4) Press "Project here" next to the projector / TV / Apple TV.
+   The projector window opens straight on that screen.
+5) Click the projector window ONCE -> it goes full screen on that screen.
+   (Or press F in it. Esc leaves full screen.)
+6) Next time just press "Project" or P - it remembers your projector.
+   When a new screen is plugged in, the panel tells you and offers "Project here".
+The projector fills 4:3, 16:10 and 16:9 screens with no black bars.
+Tip: OBS and the projector can run at the same time - lower thirds on the
+stream, big verses in the room.
+Inside OBS? You can also right-click your scene -> Fullscreen Projector -> pick
+the screen.
+
+
+B) OBS SETUP (for live streaming)
+---------------------------------
+
+1) Unzip this folder somewhere permanent, e.g. C:\ScriptureStudio
+
+2) Control panel as an OBS dock
+   OBS > Docks > Custom Browser Docks...
+   Name: Scripture Studio
+   URL:  file:///C:/ScriptureStudio/Scripture-Studio.html
+   (On Mac: file:///Users/YOURNAME/ScriptureStudio/Scripture-Studio.html)
+
+3) Display in your scene
+   Sources + > Browser > "Scripture Display"
+   Leave "Local file" UNCHECKED and paste:
+   URL:  file:///C:/ScriptureStudio/Scripture-Studio-Display.html
+   Width 1920, Height 1080
+   Turn OFF "Shutdown source when not visible"
+   Put it above your camera.
+
+4) In the panel, click a Bible to install it (Kinyarwanda, English, French,
+   Swahili ... 1,048 translations from the free Beblia library). It downloads
+   once and then works offline. You can also import your own .xml file.
+
+5) The pill at the top right turns green: "Display connected". Done!
+   (Settings > OBS setup shows both URLs ready to copy.)
+
+
+HOW TO USE
+----------
+- Type in the search box:  jn 3:16   yohana 3 16   1 cor 13:4-7   zab 23
+  or any words:  love one another   "exact phrase"
+- Click a verse = Preview.  Enter / GO LIVE = on screen.  Esc = clear.
+- Arrow keys = next / previous verse (moves the live verse smoothly).
+- Shift+click = select several verses.  Double-click = straight to live.
+- "Dual" = show a second Bible underneath (e.g. Kinyarwanda + English).
+- "Instant" = one click goes straight on air.
+- F = switch Lower third <-> Full screen.   1-6 = switch theme.
+- Set list = prepare the verses for your service in advance.
+
+LABELS & MESSAGES  (Labels tab, or press L)
+-------------------------------------------
+- Templates: Preacher, Pastor, Worship, Speaker, Welcome, Announcement,
+  Give (Zelle), Text us, Prayer.
+- Type a small top line, the main text (e.g. the preacher's name) and an
+  optional bottom line -> Preview, Live, or Save it for next Sunday.
+- Saved labels: click = preview, double-click = live, "+" = add to set list.
+- Scrolling ticker: one message per line, Start / Stop (or press T).
+  It runs on its own, together with verses and labels.
+
+LOOK
+----
+6 themes: Aurora, Broadcast, Minimal, Royal, Neon, Ribbon
+8 animations: Rise, Wipe, Blur, Pop, Split, Word-by-word, Typewriter, Cut
+Settings (sliders icon) > Look & motion: fonts, colors, size, position,
+channel name / logo tag, full-screen background, and saved presets.
+
+C) vMIX (Windows)
+-----------------
+1) vMix: Settings -> Web Controller -> tick Enable (port 8088). No password.
+2) Double-click "Start Scripture Studio (Windows).bat" (opens the panel in Chrome/Edge).
+3) In the panel: Settings -> "vMix & Ecamm" -> Copy the vMix address.
+4) vMix: Add Input -> Web Browser -> paste the address, 1920 x 1080.
+   Rename the input "Scripture". Put it on Overlay 1 and leave it on.
+5) Panel: turn on "Send to vMix" -> Test connection. Done - verses, labels and
+   the ticker now appear in vMix and animate in/out by themselves.
+
+
+D) ECAMM LIVE (Mac)  - also Wirecast, mimoLive, Streamlabs
+------------------------------------------------------------
+Ecamm has its own built-in browser, so it gets verses through the Bridge
+(a tiny local server that comes with Scripture Studio - nothing to install).
+1) Right-click "Start Bridge for Ecamm (Mac).command" -> Open (first time: Open again).
+   A small Terminal window starts the Bridge and the panel opens at
+   http://localhost:7777  -  keep that Terminal window open while streaming.
+2) Ecamm Live: Overlays -> New Widget Overlay -> paste
+   http://localhost:7777/display?app=ecamm      (widget overlays need Ecamm Pro)
+3) Make the overlay full size and leave it showing. Use the panel as usual.
+   Settings -> "vMix & Ecamm" shows "Bridge running - 1 display connected".
+Note: the first time you open the panel through the Bridge, install your Bible
+again (each address keeps its own Bibles and settings).
+
+
+E) NDI - YoloBox Ultra, TriCaster, ATEM, any NDI switcher
+----------------------------------------------------------
+NEW - YOUR OWN NDI APP (Mac): "Scripture Studio NDI"
+No OBS needed. The app itself is the NDI source (transparent background).
+  1. Double-click "Make Scripture Studio NDI App (Mac).command" (first time:
+     right-click > Open). It builds the app, puts it in Applications and
+     installs the free NDI runtime if it's missing. If Apple asks to install
+     "Command Line Tools", click Install, then double-click the file again.
+  2. Open "Scripture Studio NDI" from Applications / Launchpad.
+     If macOS asks about network connections or Local Network, click Allow.
+  3. Two windows open: the Control Panel, and a small "NDI Output" window
+     with a live preview. Change the NDI name there (e.g. "Church Bible").
+  4. YoloBox Ultra: Add Video Source > NDI > pick the name. The status turns
+     green: "LIVE ... 1 receiver".
+  Keep the app open during service (the NDI Output window can sit in a corner).
+
+OTHER WAY (Mac) - the NDI engine (uses a hidden OBS):
+  Once:          right-click "Install NDI for YoloBox (Mac).command" -> Open.
+                 It installs OBS + the free DistroAV NDI plugin (with Homebrew,
+                 or opens the two download pages) and sets everything up.
+  Every service: double-click "Start Scripture Studio NDI (Mac).command".
+                 The panel opens, OBS runs hidden in the menu bar, and this Mac
+                 shows up on the network as the NDI source "Scripture Studio".
+  YoloBox:       add source -> NDI -> "Scripture Studio" (full-size overlay).
+  The panel's Settings -> "NDI / YoloBox" shows "NDI engine running".
+  (The first time OBS opens it may show a setup wizard - click Cancel.)
+
+MANUAL (Mac or Windows):
+A browser cannot send NDI by itself, so the free OBS + DistroAV plugin sends
+Scripture Studio as an NDI source WITH a transparent background.
+One-time setup on the computer that runs the panel:
+1) Install OBS Studio (obsproject.com) and the DistroAV plugin + the NDI 6
+   Runtime it asks for (github.com/DistroAV/DistroAV -> Releases). Restart OBS.
+2) Panel: Settings -> "NDI / YoloBox" -> type an NDI name -> "Download OBS scene for NDI".
+3) OBS: Scene Collection -> Import -> choose Scripture-Studio-NDI.json -> Import.
+   Then Scene Collection -> "Scripture Studio NDI". Leave OBS open (minimised is OK).
+   Already using OBS? Instead: right-click your Scripture Display source ->
+   Filters -> + -> "Dedicated NDI output" -> give it a name.
+YoloBox Ultra:
+4) Same network as the computer (Ethernet is best). The Ultra's NDI license must be activated.
+5) YoloBox: add source -> NDI -> pick your NDI name. Use it as a full-size
+   overlay / PiP on top of the camera - the background is transparent.
+No OBS? Settings -> "NDI / YoloBox" -> "Open green window", capture it with
+NDI Tools -> Screen Capture, and use the YoloBox chroma key.
+
+
+SONGS (lyrics) - NEW
+  1. In the control panel open the "Songs" tab (or press S).
+  2. Copy lyrics from any website, Word, PDF, email or SongSelect, then click
+     "Paste song". Chords, CCLI and copyright lines are removed for you and the
+     song info goes into the fields. Verse / Chorus / Bridge are found
+     automatically (also Inyikirizo, Igitero, Refrain, Kiitikio).
+  3. A blank line starts a new slide. Or choose "Lines / slide" (1-6).
+  4. Drag the coloured groups to change the order (arrangement), then Save.
+  5. Click a slide to preview, double-click (or GO LIVE) to show it.
+     Left/Right arrows move through the song. F = full screen lyrics.
+  LYRICS STYLE: above the song slides pick Theme box, Minimal, Cinematic
+     (film subtitles + letterbox), Podcast captions, Glass, News band or
+     No background (text only over the camera). Also in Songs tab > Song settings.
+  Import files: .txt, ChordPro (.cho), SongSelect (.usr), OpenLyrics (.xml).
+  FROM PROPRESENTER: Songs tab > "Import my ProPresenter songs" > choose the
+     folder Documents > ProPresenter > Libraries > Default. Every song comes in
+     with its groups (Verse, Chorus ...), slides and arrangement. Also reads
+     single .pro files, ProPresenter 6 .pro6, playlists (.proplaylist) and
+     bundles (.probundle). Importing again updates songs instead of copying.
+  "Backup all" saves every song to one file - import it on another computer.
+  HYMN BOOKS: type the book (Gushimisha, Agakiza ...) and number. Search
+     "G 45" or "A 12" to open a hymn instantly. "Save & add next" keeps the
+     book and suggests the next number, so adding a whole book is fast.
+  SAVING: songs are saved automatically. While the Bridge or NDI Pro is
+     running they are also written to a file, with a daily backup:
+       Mac (Bridge):  ~/Library/Application Support/Scripture Studio/songs.json
+       NDI Pro:       the app's data folder (songs.json + backups)
+     OBS, Chrome, Ecamm and NDI Pro then all share the same song library.
+
+PICTURES & OUTPUTS - NEW
+-------------------
+- Open the Pictures tab (or press I) and press "+ Add pictures".
+  You can also drop picture files on the panel, or copy a picture and
+  press Ctrl/Cmd+V. Pictures stay saved for next time.
+- Click a picture to preview it, double-click (or GO LIVE) to show it.
+  The left and right arrow keys step through your pictures.
+- Usual setup: the projector shows pictures FULL SCREEN, and OBS,
+  vMix, Ecamm and NDI show them as a LOWER THIRD.
+- Settings > Outputs ("What shows where") lets you choose, for every
+  screen and app: pictures full screen / lower third / don't show,
+  verses and songs as sent / full screen / lower third, and whether
+  it shows Bible verses, songs and labels. Your choices are saved.
+- Picture settings in the Pictures tab: Full screen = Automatic
+  (fills the screen when the picture has the same shape, otherwise
+  shows all of it), Fill the screen, or Show the whole picture.
+  Lower third size = Small, Medium or Large.
+- vMix, Ecamm and OBS in another browser load pictures from the
+  Bridge (or the NDI Pro app). Keep it running so they can find them.
+
+TIMERS (countdowns) - NEW
+-------------------------
+- Open the Timer tab. Type hours / minutes / seconds yourself, or tap
+  a preset (1, 2, 3, 5, 10 ... 60 min). Or choose "Count down to a
+  time" and type the time it should end (for example 10:00).
+- Start, Pause/Resume, Reset, and +/- 10 s, 1 min, 5 min while running.
+- "Show on screen" puts it live; "Hide" takes it off. The screen
+  counts down by itself.
+- Title above the time (e.g. "Service starts in") and a message to
+  show at zero (e.g. "Welcome!").
+- Animation: Roll, Flip cards, Glow ring, Thin ring, Dashed ring, Neon
+  or Simple. The last 10 seconds turn red.
+- Message below the time: type anything (HAPPY NEW YEAR, MERRY
+  CHRISTMAS, HAPPY EASTER, WELCOME ...) or tap a ready-made one.
+- NEW YEAR: press "New Year" (in "Count down to a time"). It counts to
+  midnight, shows a big 10-9-8... countdown, then FIREWORKS and
+  "WELCOME TO {year}" (the real year), then keeps looping your wishes
+  (one per line, change every few seconds) until you press Reset or Hide.
+  "Try the celebration" shows it in Preview so you can check it first.
+- NEW YEAR SHOW (runs by itself): Timer tab > New timer > "Count down
+  to a time" > New Year > Start show. Small timer in the corner ->
+  big screen at 10 minutes -> neon circle at 1 minute -> 10-9-8 ->
+  fireworks, WELCOME TO {year}, Happy New Year in several languages,
+  then your wishes loop. Choose what the stream shows: "Small timer in
+  the corner" (camera stays, fireworks over it at midnight) or "Full
+  show". The projector / second screen always shows the full show.
+  You can keep showing verses and songs while the corner timer runs.
+  "Rehearse (75 s)" plays the whole ending now so you can test it.
+- When it reaches zero: celebrate (fireworks), show a message, loop (start again by itself),
+  go to the next timer, or clear the screen.
+- Count down to a date: pick a time AND a date (New Year and
+  Christmas buttons fill it in for you).
+- Background: theme background, see-through (camera shows behind
+  it in OBS / vMix / NDI), or any colour with 0-100% opacity.
+- Font: same as theme, Oswald, Bebas Neue, Teko, Orbitron, Anton ...
+- "+ New timer" makes more timers (Offering, Break ...). All saved.
+- The projector shows timers full screen. OBS, vMix and NDI follow the
+  Lower third / Full screen buttons. Change it in Settings > Outputs.
+
+WINDOWS
+-------
+- Start Scripture Studio (Windows).bat opens the panel in Chrome or Edge.
+- Start Bridge (Windows).bat runs the Bridge (for vMix pictures, other apps,
+  and saving songs and pictures in a file). Keep its window open.
+- Install / Start Scripture Studio NDI (Windows).bat: NDI for YoloBox through
+  OBS, the same way as on Mac.
+- Prefer a normal installer with no script files? Use the Scripture Studio
+  app (Setup.exe / .dmg) built from the Scripture Studio Apps project.
+
+SUPPORT
+-------
+Scripture Studio is free. If it blesses your ministry, you can support David M:
+  Zelle: 619-358-5862      Text: 619-358-5862 (questions & ideas welcome)
+
+TROUBLESHOOTING
+---------------
+- Pill stays orange: right-click the browser source > Refresh. Make sure BOTH
+  the dock and the source use file:/// URLs (not the "Local file" checkbox).
+- Moved the folder? Update both URLs in OBS.
+- Projector window did not open: allow pop-ups for the page in Chrome/Edge.
+- Screen access blocked: open chrome://settings/content/windowManagement
+  (Edge: edge://settings/content/windowManagement), remove the page from
+  "Not allowed", then press Detect screens again.
+- Projector / TV not in the list: set it to Extend (not Mirror), press Refresh.
+- Bibles installed in OBS and in Chrome are stored separately - install your
+  Bible once in each.
+- Panel and display remember everything (Bibles, style, what is on air).
