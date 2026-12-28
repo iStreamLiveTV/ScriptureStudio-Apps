@@ -23,7 +23,7 @@ const CONFIG = {
   LINK_MINUTES: 20,                    // the temporary download copy is deleted after this many minutes
   SUPPORT_PHONE: '619-358-5862',
   SUPPORT_SITE: 'https://istreamlive.net',
-  COFFEE_PAGE: 'https://buymeacoffee.com/istreamlive',
+  COFFEE_PAGE: 'https://buymeacoffee.com/PUT_YOUR_USERNAME',   // your real Buy Me a Coffee page
   OWNER_EMAIL: 'me',                   // 'me' = your Google account email gets a note for every coffee and unlock ('' = off)
 };
 // ──────────────────────────────────────────────────────────────────────
@@ -141,7 +141,8 @@ function doGet(e) {
   if (q.api) return api_(q);
   if (q.d) { const t = HtmlService.createTemplateFromFile('Download'); t.token = q.d; t.code = ''; t.mode = 'download'; t.cfg = CONFIG; return page_(t); }
   if (q.a) { const t = HtmlService.createTemplateFromFile('Download'); t.token = ''; t.code = q.a; t.mode = 'activate'; t.cfg = CONFIG; return page_(t); }
-  return HtmlService.createHtmlOutput(`<p style="font-family:Arial">☕ <a href="${CONFIG.COFFEE_PAGE}" target="_top">Buy me a coffee</a> to get ${CONFIG.PRODUCT}.</p>`);
+  const t = HtmlService.createTemplateFromFile('Landing'); t.cfg = CONFIG;     // the page you share: "Get Scripture Studio"
+  return t.evaluate().setTitle('Get ' + CONFIG.PRODUCT + ' — buy me a coffee').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 function page_(t) { return t.evaluate().setTitle(CONFIG.PRODUCT + ' — download').addMetaTag('viewport', 'width=device-width, initial-scale=1').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT); }
 
