@@ -23,7 +23,7 @@ const CONFIG = {
   LINK_MINUTES: 20,                    // the temporary download copy is deleted after this many minutes
   SUPPORT_PHONE: '619-358-5862',
   SUPPORT_SITE: 'https://istreamlive.net',
-  COFFEE_PAGE: 'https://buymeacoffee.com/PUT_YOUR_USERNAME',   // your real Buy Me a Coffee page
+  COFFEE_PAGE: 'https://buymeacoffee.com/istreamlive',
   OWNER_EMAIL: 'me',                   // 'me' = your Google account email gets a note for every coffee and unlock ('' = off)
 };
 // ──────────────────────────────────────────────────────────────────────
