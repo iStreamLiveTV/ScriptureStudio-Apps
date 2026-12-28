@@ -1,0 +1,26 @@
+SCRIPTURE STUDIO — COFFEE UNLOCK · READY TO GO
+================================================
+Everything is already filled in (your secret word, your email for alerts, the installer folder).
+You only copy, paste and click.
+
+1  Go to script.google.com → New project.
+2  Code.gs: delete everything, paste ALL of Code.gs from this folder.
+3  Files "+" → HTML → name it   Download   → delete everything, paste ALL of Download.html.
+4  Save.  Pick "setup" next to Run → Run → Review permissions → your account → Advanced →
+   Go to project → Allow.
+5  Deploy → New deployment → gear → Web app.  Execute as: Me.  Who has access: Anyone.  Deploy.
+6  Pick "showLinks" next to Run → Run.  The log shows two links:
+      ① the app link      ② the Buy Me a Coffee link
+7  GitHub → src/config.js → pencil → replace  REPLACE_WITH_YOUR_APPS_SCRIPT_WEB_APP_URL
+   with link ① → Commit.  Then Actions → Build installers → Run workflow → download the
+   .dmg and the Setup.exe.
+8  Google Drive → open the folder "Scripture Studio installers (private)" (made by setup)
+   → upload the .dmg and the Setup.exe.  Nothing else to change.
+9  buymeacoffee.com → Settings → Webhooks → Create → paste link ② → tick new coffees,
+   Extras, refunds → Save → Send test.
+10 Back in the script: pick "testCoffee" → Run.  The email comes to YOU → Download →
+   install → Activate.  Done!
+
+Later, if you change Code.gs: Deploy → Manage deployments → pencil → New version → Deploy
+(the links stay the same). New installers: just upload them to the same Drive folder.
+Help: text 619-358-5862

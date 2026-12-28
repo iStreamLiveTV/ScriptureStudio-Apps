@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html><head><base target="_top">
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(1200px 700px at 20% -10%,#3a2a6b 0,#14121f 55%,#0c0b14 100%);color:#f3f1ff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{width:100%;max-width:560px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:34px 34px 26px;box-shadow:0 30px 80px rgba(0,0,0,.45);backdrop-filter:blur(12px)}
+  h1{margin:0 0 6px;font-size:28px} .sub{color:#c9c2ea;margin-bottom:22px;line-height:1.5}
+  .steps{display:flex;gap:8px;margin-bottom:22px}.steps span{flex:1;text-align:center;font-size:12px;padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.06);color:#b9b2dc}.steps span.on{background:#7c5cff;color:#fff;font-weight:700}
+  button,.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(135deg,#8a6bff,#5b3df5);cursor:pointer;text-align:center;text-decoration:none;box-shadow:0 10px 30px rgba(124,92,255,.4)}
+  button:disabled{opacity:.55;cursor:default} .alt{margin-top:10px;text-align:center;font-size:13px;color:#b9b2dc} .alt a{color:#d7ccff;cursor:pointer;text-decoration:underline}
+  .code{margin:18px 0 6px;padding:14px;border-radius:12px;background:rgba(0,0,0,.35);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;letter-spacing:2px;text-align:center;color:#ffd27a}
+  .msg{margin-top:16px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.45;display:none}.msg.err{display:block;background:rgba(255,80,80,.14);border:1px solid rgba(255,80,80,.35)}.msg.ok{display:block;background:rgba(80,220,140,.12);border:1px solid rgba(80,220,140,.35)}
+  .foot{margin-top:24px;font-size:12px;color:#8f88b4;text-align:center}.foot b{color:#c9c2ea}
+  .warn{font-size:12.5px;color:#c9c2ea;margin-top:12px;text-align:center}
+</style></head>
+<body><div class="card">
+<? if (mode === 'download') { ?>
+  <h1>☕ Thank you for the coffee!</h1>
+  <div class="sub">Your copy of <b><?= cfg.PRODUCT ?></b> is ready. Press the button once — this link works <b>one time</b> and only for you.</div>
+  <div class="steps"><span class="on">1 · Download</span><span>2 · Install</span><span>3 · Activate</span></div>
+  <button id="go">⬇ Download for <span id="osname">your computer</span></button>
+  <div class="alt">Not this computer? <a id="other">Download for <span id="othername">Windows</span> instead</a></div>
+  <div class="warn">One-time link · do not share · one code = one computer</div>
+  <div id="msg" class="msg"></div>
+  <div id="after" style="display:none">
+    <div class="code" id="code"></div>
+    <a class="btn" id="act" href="#">🔓 Activate <?= cfg.PRODUCT ?> (after installing)</a>
+    <div class="alt">The button opens the app and unlocks it in one click. Or paste the code above into the app.</div>
+  </div>
+<? } else { ?>
+  <h1>🔓 Activate <?= cfg.PRODUCT ?></h1>
+  <div class="sub">Install the app first, then press the button. It opens <?= cfg.PRODUCT ?> and unlocks <b>this computer</b>.</div>
+  <div class="steps"><span>1 · Download</span><span>2 · Install</span><span class="on">3 · Activate</span></div>
+  <div class="code"><?= code ?></div>
+  <a class="btn" href="scripturestudio://activate?code=<?= code ?>">🔓 Activate in one click</a>
+  <div class="alt">Nothing happened? Open <?= cfg.PRODUCT ?> and paste the code above.</div>
+<? } ?>
+  <div class="foot">Need help? Text <b><?= cfg.SUPPORT_PHONE ?></b> · Made by David M · iStream Live</div>
+</div>
+<? if (mode === 'download') { ?>
+<script>
+  var TOKEN = <?= token ?>;
+  var isWin = /Windows/i.test(navigator.userAgent), which = isWin ? 'win' : 'mac';
+  var names = { win: 'Windows', mac: 'Mac' };
+  function $(id){ return document.getElementById(id); }
+  function paint(){ $('osname').textContent = names[which]; $('othername').textContent = names[which === 'win' ? 'mac' : 'win']; }
+  paint();
+  $('other').onclick = function(){ which = which === 'win' ? 'mac' : 'win'; paint(); };
+  function show(cls, text){ var m = $('msg'); m.className = 'msg ' + cls; m.textContent = text; }
+  $('go').onclick = function(){
+    $('go').disabled = true; $('go').textContent = 'Preparing your download…';
+    google.script.run.withSuccessHandler(function(r){
+      if (!r || !r.ok) { show('err', (r && r.reason) || 'Something went wrong.'); $('go').textContent = 'Link used'; return; }
+      $('go').textContent = '✓ Downloading…'; $('other').parentNode.style.display = 'none';
+      show('ok', 'Your download has started. If it did not, it will be available for a few minutes from this same page.');
+      $('code').textContent = r.code; $('act').href = 'scripturestudio://activate?code=' + r.code; $('after').style.display = 'block';
+      window.top.location.href = r.url;
+    }).withFailureHandler(function(){ show('err', 'Could not prepare the download. Please try again.'); $('go').disabled = false; $('go').textContent = 'Try again'; })
+      .claim(TOKEN, which);
+  };
+</script>
+<? } ?>
+</body></html>
