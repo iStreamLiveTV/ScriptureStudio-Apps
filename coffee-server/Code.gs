@@ -175,10 +175,36 @@ function checkCoffees(firstRun) {
   p.setProperty('SEEN', JSON.stringify(seen.slice(-800)));
 }
 
+// ─────────────── 1c) Send by hand: your private "Send download" page ───────────────
+// Open  YOUR_LINK?admin=YOUR_SECRET_WORD  on your phone or computer, type the supporter's email, press Send.
+function admin_(q) {
+  const ok = q.admin === CONFIG.WEBHOOK_KEY;
+  let msg = '';
+  if (ok && q.email) {
+    const email = String(q.email).trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) msg = '⚠ That email does not look right.';
+    else {
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try { const code = issue_(email, String(q.name || ''), Number(q.amount || 0), 'hand-' + Date.now(), 'sent by hand'); msg = '✓ Sent to ' + email + ' (code ' + code + ')'; }
+      finally { lock.releaseLock(); }
+    }
+  }
+  const url = url_() + '?admin=' + encodeURIComponent(q.admin || '');
+  const html = `<!DOCTYPE html><html><head><base target="_top"><style>body{font-family:-apple-system,Segoe UI,Arial,sans-serif;background:#14121f;color:#fff;display:flex;justify-content:center;padding:30px}
+  .c{max-width:460px;width:100%;background:#221f33;border-radius:18px;padding:28px}input{width:100%;box-sizing:border-box;padding:14px;margin:6px 0 14px;border-radius:10px;border:0;font-size:16px}
+  button{width:100%;padding:16px;border:0;border-radius:12px;background:#ffd27a;font-size:17px;font-weight:800}.m{margin-top:16px;padding:12px;border-radius:10px;background:#2c3a2c}</style></head><body><div class="c">
+  ${ok ? `<h2>☕ Send ${CONFIG.PRODUCT}</h2><p style="color:#c9c2ea">Someone bought you a coffee? Type their email from the Buy Me a Coffee notification. They get the one-time download link + unlock code.</p>
+  <form method="get" action="${url_()}" target="_top"><input type="hidden" name="admin" value="${escape_(q.admin)}">
+  <label>Supporter email</label><input name="email" type="email" required placeholder="name@email.com"><label>Name (optional)</label><input name="name">
+  <button>Send download</button></form>${msg ? `<div class="m">${escape_(msg)}</div>` : ''}` : '<h2>Not allowed</h2>'}</div></body></html>`;
+  return HtmlService.createHtmlOutput(html).setTitle('Send ' + CONFIG.PRODUCT).addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
 // ─────────────── 2) pages + 3) the app's unlock check ───────────────
 function doGet(e) {
   const q = (e && e.parameter) || {};
   if (q.api) return api_(q);
+  if (q.admin !== undefined) return admin_(q);
   if (q.d) { const t = HtmlService.createTemplateFromFile('Download'); t.token = q.d; t.code = ''; t.mode = 'download'; t.cfg = CONFIG; return page_(t); }
   if (q.a) { const t = HtmlService.createTemplateFromFile('Download'); t.token = ''; t.code = q.a; t.mode = 'activate'; t.cfg = CONFIG; return page_(t); }
   const t = HtmlService.createTemplateFromFile('Landing'); t.cfg = CONFIG;     // the page you share: "Get Scripture Studio"
