@@ -37,7 +37,7 @@ button.g{background:#3a3460;color:#fff}button.r{background:#8a2433;color:#fff}bu
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let KEY = <?= key ?> || ''; try { KEY = KEY || localStorage.getItem('ss_admin') || ''; } catch (e) {}
+let KEY = <?!= JSON.stringify(key) ?> || ''; try { KEY = KEY || localStorage.getItem('ss_admin') || ''; } catch (e) {}
 let KEYS = [];
 function msg(t, ok) { const m = $('msg'); m.textContent = t; m.className = ok ? 'ok' : 'err'; if (ok) setTimeout(() => { if (m.textContent === t) m.className = ''; }, 6000); }
 function call(params) {
