@@ -121,7 +121,7 @@ function doPost(e) {
 }
 
 /** Make a code + one-time link for someone and email it. Also handy by hand: run giveCopy() for a friend or a test. */
-function issue_(email, name, amount, coffeeId, note) {
+function issue_(email, name, amount, coffeeId, note, noEmail) {
   const code = newCode_(), token = rand_(28, 'abcdefghijkmnpqrstuvwxyz23456789');
   sheet_().appendRow([new Date(), email, name, amount, code, '', '', '', '', '', '', '', 'active', coffeeId, token, note || '']);
   const dl = url_() + '?d=' + token, act = url_() + '?a=' + code;
@@ -134,6 +134,7 @@ function issue_(email, name, amount, coffeeId, note) {
       <a href="${act}">Activate ${CONFIG.PRODUCT}</a> &nbsp;—&nbsp; or type this unlock code in the app: <b style="font-family:monospace;font-size:16px">${code}</b></p>
     <p style="font-size:13px;color:#555">One code works on one computer. New computer? Text ${CONFIG.SUPPORT_PHONE} and we'll move it.</p>
     <p style="font-size:13px;color:#555">— David M · iStream Live · <a href="${CONFIG.SUPPORT_SITE}">${CONFIG.SUPPORT_SITE.replace(/^https?:\/\//, '')}</a></p></div>`;
+  if (noEmail) return code;
   MailApp.sendEmail({ to: email, subject: `Your ${CONFIG.PRODUCT} download (one-time link)`, htmlBody: html, name: 'iStream Live', body: `Thank you for the coffee!\nDownload (one time): ${dl}\nUnlock code: ${code}\nActivate: ${act}` });
   notifyOwner_('☕ New coffee — ' + CONFIG.PRODUCT, `${name} <${email}> · $${amount} · ${code}`);
   return code;
@@ -180,25 +181,72 @@ function checkCoffees(firstRun) {
 // Open  YOUR_LINK?admin=YOUR_SECRET_WORD  on your phone or computer, type the supporter's email, press Send.
 function admin_(q) {
   const ok = q.admin === CONFIG.WEBHOOK_KEY;
+  if (!ok) return HtmlService.createHtmlOutput('<h2 style="font-family:Arial">Not allowed</h2>');
   let msg = '';
-  if (ok && q.email) {
-    const email = String(q.email).trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) msg = '⚠ That email does not look right.';
-    else {
-      const lock = LockService.getScriptLock(); lock.waitLock(20000);
-      try { const code = issue_(email, String(q.name || ''), Number(q.amount || 0), 'hand-' + Date.now(), 'sent by hand'); msg = '✓ Sent to ' + email + ' (code ' + code + ')'; }
-      finally { lock.releaseLock(); }
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    // 1) send a new download + key
+    if (q.freekey !== undefined && !q.act) {                    // a free key shown right here, no email
+      const who = String(q.email || '').trim().toLowerCase() || ('free-' + Date.now() + '@key');
+      const code = issue_(who, String(q.name || 'Free key'), 0, 'free-' + Date.now(), 'free key', true);
+      msg = '✓ Free key: ' + code + '  — paste it into the app (works on one computer).';
+    } else if (q.email && !q.act) {
+      const email = String(q.email).trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) msg = '⚠ That email does not look right.';
+      else { const code = issue_(email, String(q.name || ''), Number(q.amount || 0), 'hand-' + Date.now(), 'sent by hand'); msg = '✓ Sent to ' + email + ' — code ' + code; }
     }
-  }
-  const url = url_() + '?admin=' + encodeURIComponent(q.admin || '');
-  const html = `<!DOCTYPE html><html><head><base target="_top"><style>body{font-family:-apple-system,Segoe UI,Arial,sans-serif;background:#14121f;color:#fff;display:flex;justify-content:center;padding:30px}
-  .c{max-width:460px;width:100%;background:#221f33;border-radius:18px;padding:28px}input{width:100%;box-sizing:border-box;padding:14px;margin:6px 0 14px;border-radius:10px;border:0;font-size:16px}
-  button{width:100%;padding:16px;border:0;border-radius:12px;background:#ffd27a;font-size:17px;font-weight:800}.m{margin-top:16px;padding:12px;border-radius:10px;background:#2c3a2c}</style></head><body><div class="c">
-  ${ok ? `<h2>☕ Send ${CONFIG.PRODUCT}</h2><p style="color:#c9c2ea">Someone bought you a coffee? Type their email from the Buy Me a Coffee notification. They get the one-time download link + unlock code.</p>
-  <form method="get" action="${url_()}" target="_top"><input type="hidden" name="admin" value="${escape_(q.admin)}">
-  <label>Supporter email</label><input name="email" type="email" required placeholder="name@email.com"><label>Name (optional)</label><input name="name">
-  <button>Send download</button></form>${msg ? `<div class="m">${escape_(msg)}</div>` : ''}` : '<h2>Not allowed</h2>'}</div></body></html>`;
-  return HtmlService.createHtmlOutput(html).setTitle('Send ' + CONFIG.PRODUCT).addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    // 2) actions on one key
+    if (q.act && q.code) {
+      const r = findRow_('Unlock code', String(q.code).trim().toUpperCase());
+      if (!r) msg = '⚠ Code not found.';
+      else {
+        const em = r.v[C['Email'] - 1];
+        if (q.act === 'reset') { set_(r.n, 'Machine ID', ''); set_(r.n, 'Computer', ''); set_(r.n, 'Activated at', ''); msg = '✓ ' + q.code + ' reset — it can now be activated on a new computer.'; }
+        if (q.act === 'redl')  { set_(r.n, 'Download used', ''); set_(r.n, 'Downloaded at', ''); set_(r.n, 'Download link', ''); set_(r.n, 'Link expires', ''); msg = '✓ ' + q.code + ' can download one more time (same email link).'; }
+        if (q.act === 'disable') { set_(r.n, 'Status', 'disabled'); msg = '✓ ' + q.code + ' disabled — the app locks at its next check.'; }
+        if (q.act === 'enable')  { set_(r.n, 'Status', 'active'); msg = '✓ ' + q.code + ' active again.'; }
+        if (q.act === 'resend') {
+          set_(r.n, 'Status', 'disabled'); set_(r.n, 'Note', 'replaced by a new code');
+          const code = issue_(em, r.v[C['Name'] - 1], r.v[C['Amount'] - 1], 'resend-' + Date.now(), 'replaces ' + q.code);
+          msg = '✓ New download + new code ' + code + ' sent to ' + em + ' (old code ' + q.code + ' turned off).';
+        }
+      }
+    }
+  } finally { lock.releaseLock(); }
+
+  // 3) search / list
+  const find = String(q.find || '').trim().toLowerCase();
+  const all = rows_().map((v, i) => ({ v, n: i + 2 }));
+  const list = (find ? all.filter(x => String(x.v[C['Email'] - 1]).toLowerCase().includes(find) || String(x.v[C['Unlock code'] - 1]).toLowerCase().includes(find) || String(x.v[C['Name'] - 1]).toLowerCase().includes(find)) : all).slice(-40).reverse();
+  const K = encodeURIComponent(q.admin), U = url_();
+  const link = (act, code, label, cls) => `<a class="b ${cls || ''}" href="${U}?admin=${K}&act=${act}&code=${encodeURIComponent(code)}&find=${encodeURIComponent(find)}" target="_top">${label}</a>`;
+  const rowsHtml = list.map(({ v }) => {
+    const code = v[C['Unlock code'] - 1], st = String(v[C['Status'] - 1]), comp = v[C['Computer'] - 1], used = v[C['Download used'] - 1];
+    return `<div class="r"><div class="top"><b>${escape_(v[C['Email'] - 1])}</b> <span class="code">${escape_(code)}</span> <span class="st ${st}">${escape_(st)}</span></div>
+      <div class="meta">${v[C['Name'] - 1] ? escape_(v[C['Name'] - 1]) + ' · ' : ''}$${escape_(v[C['Amount'] - 1])} · ${v[C['Date'] - 1] ? new Date(v[C['Date'] - 1]).toLocaleDateString() : ''} · Download: ${used ? escape_(used) : 'not yet'} · Computer: ${comp ? escape_(comp) : 'none yet'}</div>
+      <div class="acts">${link('reset', code, '↺ Reset computer')}${link('redl', code, '⬇ Allow download again')}${link('resend', code, '✉ New code + email')}${st === 'active' ? link('disable', code, '⛔ Disable', 'red') : link('enable', code, '✓ Enable', 'green')}</div></div>`;
+  }).join('') || '<p style="color:#b9b2dc">No keys found.</p>';
+
+  const html = `<!DOCTYPE html><html><head><base target="_top"><style>
+  body{font-family:-apple-system,Segoe UI,Arial,sans-serif;background:#14121f;color:#fff;margin:0;padding:24px;display:flex;justify-content:center}
+  .w{max-width:820px;width:100%}h2{margin:0 0 6px}.c{background:#221f33;border-radius:16px;padding:20px;margin-bottom:18px}
+  input{box-sizing:border-box;padding:12px;border-radius:10px;border:0;font-size:16px;width:100%;margin:6px 0 10px}
+  button{padding:13px 18px;border:0;border-radius:10px;background:#ffd27a;font-size:16px;font-weight:800;cursor:pointer}
+  .m{padding:12px;border-radius:10px;background:#2c3a2c;margin-bottom:16px}
+  .r{border-top:1px solid #333048;padding:12px 0}.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.code{font-family:Menlo,monospace;color:#ffd27a}
+  .st{font-size:12px;font-weight:800;padding:3px 8px;border-radius:20px;background:#1f8a5a}.st.disabled,.st.refunded{background:#a33}
+  .meta{color:#b9b2dc;font-size:13px;margin:4px 0 8px}.acts{display:flex;gap:8px;flex-wrap:wrap}
+  .b{font-size:13px;font-weight:700;color:#fff;text-decoration:none;background:#3a3460;padding:8px 12px;border-radius:9px}.b.red{background:#7a2633}.b.green{background:#1f6b48}
+  .row{display:flex;gap:10px}.row input{flex:1}</style></head><body><div class="w">
+  <h2>☕ ${CONFIG.PRODUCT} — keys</h2><p style="color:#b9b2dc;margin-top:0">Private page — do not share this link.</p>
+  ${msg ? `<div class="m">${escape_(msg)}</div>` : ''}
+  <div class="c"><b>Find a key</b><form method="get" action="${U}" target="_top" class="row"><input type="hidden" name="admin" value="${escape_(q.admin)}"><input name="find" value="${escape_(find)}" placeholder="email, name or SS-code"><button>Search</button></form>
+  ${rowsHtml}</div>
+  <div class="c"><b>Send a download + key by hand</b><form method="get" action="${U}" target="_top"><input type="hidden" name="admin" value="${escape_(q.admin)}">
+  <input name="email" type="email" required placeholder="Supporter email"><input name="name" placeholder="Name (optional)"><button>Send download</button></form></div>
+  <div class="c"><b>Make a free key</b> <span style="color:#b9b2dc">— shown here, no email (for you, a friend or a church)</span><form method="get" action="${U}" target="_top" class="row"><input type="hidden" name="admin" value="${escape_(q.admin)}"><input type="hidden" name="freekey" value="1"><input name="name" placeholder="Who is it for? (optional)"><button>Make free key</button></form></div>
+  </div></body></html>`;
+  return HtmlService.createHtmlOutput(html).setTitle(CONFIG.PRODUCT + ' — keys').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
 // ─────────────── 2) pages + 3) the app's unlock check ───────────────
