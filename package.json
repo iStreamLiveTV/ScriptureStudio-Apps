@@ -58,12 +58,11 @@
         {
           "target": "dmg",
           "arch": [
-            "x64",
-            "arm64"
+            "universal"
           ]
         }
       ],
-      "artifactName": "Scripture-Studio-NDI-Pro-${version}-Mac-${arch}.${ext}",
+      "artifactName": "Scripture-Studio-NDI-Pro-${version}-Mac.${ext}",
       "extraResources": [
         {
           "from": "vendor/ndi/mac",
@@ -75,7 +74,8 @@
       ],
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
-      "gatekeeperAssess": false
+      "gatekeeperAssess": false,
+      "x64ArchFiles": "**/{koffi,ndi}/**"
     },
     "win": {
       "icon": "build/icon.png",
@@ -100,14 +100,14 @@
       ]
     },
     "nsis": {
-      "oneClick": false,
+      "oneClick": true,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Scripture Studio NDI Pro",
-      "license": "EULA.txt",
-      "artifactName": "Scripture-Studio-NDI-Pro-${version}-Windows-Setup.${ext}"
+      "artifactName": "Scripture-Studio-NDI-Pro-${version}-Windows-Setup.${ext}",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
     },
     "afterPack": "build/afterPack.js",
     "dmg": {

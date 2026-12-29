@@ -102,6 +102,7 @@ jobs:
         with:
           name: Mac installers
           path: |
+            HOW-TO-INSTALL.txt
             dist-free/*.dmg
             dist/*.dmg
 
@@ -111,5 +112,6 @@ jobs:
         with:
           name: Windows installers
           path: |
+            HOW-TO-INSTALL.txt
             dist-free/*Setup.exe
             dist/*Setup.exe

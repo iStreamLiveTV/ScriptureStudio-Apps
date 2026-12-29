@@ -32,18 +32,18 @@
       {
         "target": "dmg",
         "arch": [
-          "x64",
-          "arm64"
+          "universal"
         ]
       }
     ],
-    "artifactName": "Scripture-Studio-${version}-Mac-${arch}.${ext}",
+    "artifactName": "Scripture-Studio-${version}-Mac.${ext}",
     "extendInfo": {
       "LSMinimumSystemVersion": "11.0"
     },
     "entitlements": "build/entitlements.mac.plist",
     "entitlementsInherit": "build/entitlements.mac.plist",
-    "gatekeeperAssess": false
+    "gatekeeperAssess": false,
+    "x64ArchFiles": "**/{koffi,ndi}/**"
   },
   "dmg": {
     "title": "Scripture Studio",
@@ -77,13 +77,14 @@
     ]
   },
   "nsis": {
-    "oneClick": false,
+    "oneClick": true,
     "perMachine": false,
-    "allowToChangeInstallationDirectory": true,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
     "shortcutName": "Scripture Studio",
-    "artifactName": "Scripture-Studio-${version}-Windows-Setup.${ext}"
+    "artifactName": "Scripture-Studio-${version}-Windows-Setup.${ext}",
+    "runAfterFinish": true,
+    "deleteAppDataOnUninstall": false
   },
   "protocols": [
     {
