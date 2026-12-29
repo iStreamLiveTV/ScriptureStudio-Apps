@@ -35,7 +35,7 @@ jobs:
         if: runner.os == 'macOS'
         continue-on-error: true
         run: |
-          curl -fsSL -o ndi.pkg "https://downloads.ndi.tv/SDK/NDI_SDK_Mac/Install_NDI_SDK_v6_Apple.pkg"
+          curl -fsSL -o ndi.pkg "https://downloads.ndi.tv/SDK/NDI_SDK_Mac/Install_NDI_SDK_v6_Apple.pkg" || curl -fsSL -o ndi.pkg "http://ndi.link/NDIRedistV6Apple"
           pkgutil --expand-full ndi.pkg ndi-x
           LIB=$(find ndi-x -name 'libndi.dylib' -path '*macOS*' | head -n1)
           [ -z "$LIB" ] && LIB=$(find ndi-x -name 'libndi.dylib' | head -n1)
@@ -47,7 +47,8 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: |
-          Invoke-WebRequest -Uri "https://downloads.ndi.tv/SDK/NDI_SDK/NDI%206%20SDK.exe" -OutFile ndi-sdk.exe
+          try { Invoke-WebRequest -Uri "https://downloads.ndi.tv/SDK/NDI_SDK/NDI%206%20SDK.exe" -OutFile ndi-sdk.exe }
+          catch { Invoke-WebRequest -Uri "https://downloads.ndi.tv/SDK/NDI_SDK/NDI%206%20Runtime.exe" -OutFile ndi-sdk.exe }
           Start-Process -Wait -FilePath .\ndi-sdk.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-'
           $dll = Get-ChildItem "C:\Program Files\NDI" -Recurse -Filter "Processing.NDI.Lib.x64.dll" | Select-Object -First 1
           Copy-Item $dll.FullName vendor\ndi\win\Processing.NDI.Lib.x64.dll

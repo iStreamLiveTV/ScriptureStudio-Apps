@@ -58,6 +58,8 @@ app.whenReady().then(async () => {
   settings = new Settings(app.getPath('userData'));
   setupIpc();
   if (config.edition === 'free') license = new Coffee({ dir: app.getPath('userData'), config, fetch: fetchFn });   // free app: unlocked by Buy Me a Coffee, no NDI
+  // Owner copy: until a Gumroad product ID is set in src/config.js, the NDI Pro app is David's own copy and needs no key.
+  if (config.edition !== 'free' && /REPLACE_WITH/.test(config.gumroad.productId)) return startApp({ state: 'active', warning: 'Owner copy — no license needed (set the Gumroad product ID before selling)' });
   const r = await license.check();
   if (r.state !== 'active' && pendingCode) { const a = await license.activate(pendingCode); pendingCode = null; if (a.ok) return startApp({ state: 'active', license: a.license }); return showActivation(a.reason); }
   if (r.state === 'active') return startApp(r);
