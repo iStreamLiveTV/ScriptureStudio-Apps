@@ -258,7 +258,7 @@ test('installers: free and Pro builds are set up for Mac (.dmg) and Windows (Set
   assert.strictEqual(free.extraMetadata.edition, 'free');
   assert.strictEqual(free.productName, 'Scripture Studio');
   for (const b of [pkg.build, free]) {
-    assert.ok(b.mac.target.some(t => t.target === 'dmg' && t.arch.includes('arm64') && t.arch.includes('x64')));
+    assert.ok(b.mac.target.some(t => t.target === 'dmg' && t.arch.includes('universal')));
     assert.ok(b.win.target.some(t => t.target === 'nsis'));
     assert.strictEqual(b.afterPack, 'build/afterPack.js');
   }
