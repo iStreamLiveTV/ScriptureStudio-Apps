@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scripture Studio — Keys Admin</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Arial,sans-serif;background:#12101d;color:#fff}
@@ -17,7 +17,7 @@ button.g{background:#3a3460;color:#fff}button.r{background:#8a2433;color:#fff}bu
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center}.dlg.on{display:flex}.dlg .c{max-width:420px}
 .foot{color:#7d76a3;font-size:12px;text-align:center;margin-top:24px}
 </style></head><body><div class="w">
-<h1>☕ Scripture Studio — Keys Admin</h1><p class="sub">Your private page. Keep this file on your computer — don't share it.</p>
+<h1>☕ Scripture Studio — Keys Admin</h1><p class="sub">Your private page — don't share its link.</p>
 <div id="msg"></div>
 
 <div class="c" id="login"><h2>Admin password</h2>
@@ -35,16 +35,13 @@ button.g{background:#3a3460;color:#fff}button.r{background:#8a2433;color:#fff}bu
 </div>
 <script>
 {
-const API = 'https://script.google.com/macros/s/AKfycbyL1TugkhF-KfQoPZAF_NNpzKEQnlvYQtmS6B90fkdHBL9jDkI9LZI6BFSyYVF6kBuqEg/exec';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let KEY = ''; try { KEY = localStorage.getItem('ss_admin') || ''; } catch (e) {}
+let KEY = <?= key ?> || ''; try { KEY = KEY || localStorage.getItem('ss_admin') || ''; } catch (e) {}
 let KEYS = [];
 function msg(t, ok) { const m = $('msg'); m.textContent = t; m.className = ok ? 'ok' : 'err'; if (ok) setTimeout(() => { if (m.textContent === t) m.className = ''; }, 6000); }
-async function call(params) {
-  const u = API + '?api=admin&k=' + encodeURIComponent(KEY) + '&' + new URLSearchParams(params).toString();
-  try { const r = await fetch(u, { redirect: 'follow' }); return await r.json(); }
-  catch (e) { return { ok: false, error: 'Could not reach your Google script. Is the newest Code.gs deployed (New version)?' }; }
+function call(params) {
+  return new Promise(res => google.script.run.withSuccessHandler(res).withFailureHandler(e => res({ ok: false, error: e.message || 'Something went wrong.' })).adminRun(Object.assign({ k: KEY }, params || {})));
 }
 function ask(title, body) { return new Promise(res => { $('dT').textContent = title; $('dB').textContent = body; $('dlg').classList.add('on'); $('dYes').onclick = () => { $('dlg').classList.remove('on'); res(true); }; $('dNo').onclick = () => { $('dlg').classList.remove('on'); res(false); }; }); }
 function render() {
