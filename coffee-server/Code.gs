@@ -209,7 +209,8 @@ function doGet(e) {
   if (q.d) { const t = HtmlService.createTemplateFromFile('Download'); t.token = q.d; t.code = ''; t.mode = 'download'; t.cfg = CONFIG; return page_(t); }
   if (q.a) { const t = HtmlService.createTemplateFromFile('Download'); t.token = ''; t.code = q.a; t.mode = 'activate'; t.cfg = CONFIG; return page_(t); }
   const t = HtmlService.createTemplateFromFile('Landing'); t.cfg = CONFIG;     // the page you share: "Get Scripture Studio"
-  return t.evaluate().setTitle('Get ' + CONFIG.PRODUCT + ' — buy me a coffee').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  return t.evaluate().setTitle('Get ' + CONFIG.PRODUCT + ' — buy me a coffee').addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);   // lets istreamlive.net show this page without Google's banner
 }
 function page_(t) { return t.evaluate().setTitle(CONFIG.PRODUCT + ' — download').addMetaTag('viewport', 'width=device-width, initial-scale=1').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT); }
 
