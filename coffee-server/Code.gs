@@ -249,9 +249,35 @@ function admin_(q) {
   return HtmlService.createHtmlOutput(html).setTitle(CONFIG.PRODUCT + ' — keys').addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
+// ─────────────── 1d) admin API for Keys-Admin.html (your own page on your computer) ───────────────
+function adminApi_(q) {
+  if (q.k !== CONFIG.WEBHOOK_KEY) return json_({ ok: false, error: 'Wrong admin password.' });
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const act = String(q.act || 'list'), code = String(q.code || '').trim().toUpperCase();
+    const row = () => findRow_('Unlock code', code);
+    let msg = '';
+    if (act === 'free') { const c = issue_(String(q.email || '').trim().toLowerCase() || ('free-' + Date.now() + '@key'), String(q.name || 'Free key'), 0, 'free-' + Date.now(), 'free key', true); msg = 'Free key: ' + c; }
+    else if (act === 'send') { const em = String(q.email || '').trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return json_({ ok: false, error: 'That email does not look right.' }); msg = 'Sent to ' + em + ' — code ' + issue_(em, String(q.name || ''), 0, 'hand-' + Date.now(), 'sent by hand'); }
+    else if (act === 'resetall') { const sh = sheet_(), n = sh.getLastRow() - 1; if (n > 0) { sh.getRange(2, C['Computer'], n, 1).clearContent(); sh.getRange(2, C['Machine ID'], n, 1).clearContent(); sh.getRange(2, C['Activated at'], n, 1).clearContent(); } msg = 'All ' + Math.max(n, 0) + ' keys reset — each can be activated again on one computer.'; }
+    else if (act !== 'list') {
+      const r = row(); if (!r) return json_({ ok: false, error: 'Code not found.' });
+      if (act === 'reset') { set_(r.n, 'Machine ID', ''); set_(r.n, 'Computer', ''); set_(r.n, 'Activated at', ''); msg = code + ' reset.'; }
+      else if (act === 'redl') { ['Download used', 'Downloaded at', 'Download link', 'Link expires'].forEach(c => set_(r.n, c, '')); msg = code + ' can download once more.'; }
+      else if (act === 'disable') { set_(r.n, 'Status', 'disabled'); msg = code + ' disabled.'; }
+      else if (act === 'enable') { set_(r.n, 'Status', 'active'); msg = code + ' active again.'; }
+      else if (act === 'resend') { set_(r.n, 'Status', 'disabled'); const em = r.v[C['Email'] - 1]; msg = 'New code ' + issue_(em, r.v[C['Name'] - 1], r.v[C['Amount'] - 1], 'resend-' + Date.now(), 'replaces ' + code) + ' sent to ' + em + '.'; }
+    }
+    const keys = rows_().map(v => ({ date: v[C['Date'] - 1] ? new Date(v[C['Date'] - 1]).toISOString() : '', email: v[C['Email'] - 1], name: v[C['Name'] - 1], amount: v[C['Amount'] - 1], code: v[C['Unlock code'] - 1],
+      download: v[C['Download used'] - 1] || '', computer: v[C['Computer'] - 1] || '', status: v[C['Status'] - 1] })).reverse();
+    return json_({ ok: true, msg, keys });
+  } finally { lock.releaseLock(); }
+}
+
 // ─────────────── 2) pages + 3) the app's unlock check ───────────────
 function doGet(e) {
   const q = (e && e.parameter) || {};
+  if (q.api === 'admin') return adminApi_(q);
   if (q.api) return api_(q);
   if (q.admin !== undefined) return admin_(q);
   if (q.d) { const t = HtmlService.createTemplateFromFile('Download'); t.token = q.d; t.code = ''; t.mode = 'download'; t.cfg = CONFIG; return page_(t); }

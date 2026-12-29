@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scripture Studio — Keys Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Arial,sans-serif;background:#12101d;color:#fff}
+.w{max-width:900px;margin:0 auto;padding:24px 18px 60px}h1{margin:0 0 4px;font-size:28px}.sub{color:#b9b2dc;margin:0 0 18px}
+.c{background:#221f33;border:1px solid #332f4d;border-radius:16px;padding:18px;margin-bottom:16px}.c h2{margin:0 0 10px;font-size:18px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #3a3558;background:#151325;color:#fff;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row input{flex:1;min-width:180px}
+button{padding:12px 16px;border:0;border-radius:10px;background:#ffd27a;color:#2a1c00;font-size:15px;font-weight:800;cursor:pointer}
+button.g{background:#3a3460;color:#fff}button.r{background:#8a2433;color:#fff}button.gr{background:#1f6b48;color:#fff}button:disabled{opacity:.5}
+#msg{display:none;padding:12px 14px;border-radius:10px;margin-bottom:14px;font-weight:600}#msg.ok{display:block;background:#1c3a2a}#msg.err{display:block;background:#4a1d24}
+.k{border-top:1px solid #332f4d;padding:12px 0}.k:first-child{border-top:0}.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.code{font-family:Menlo,Consolas,monospace;color:#ffd27a}.st{font-size:12px;font-weight:800;padding:3px 9px;border-radius:20px;background:#1f8a5a}.st.disabled,.st.refunded{background:#8a2433}
+.meta{color:#b9b2dc;font-size:13px;margin:4px 0 8px}.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{font-size:13px;padding:8px 11px}
+.big{font-family:Menlo,Consolas,monospace;font-size:26px;color:#ffd27a;letter-spacing:2px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center}.dlg.on{display:flex}.dlg .c{max-width:420px}
+.foot{color:#7d76a3;font-size:12px;text-align:center;margin-top:24px}
+</style></head><body><div class="w">
+<h1>☕ Scripture Studio — Keys Admin</h1><p class="sub">Your private page. Keep this file on your computer — don't share it.</p>
+<div id="msg"></div>
+
+<div class="c" id="login"><h2>Admin password</h2>
+<div class="row"><input id="pw" type="password" placeholder="Your secret admin word (starts with ss-)"><button id="go">Open</button></div>
+<p class="sub" style="margin:8px 0 0">It is remembered on this computer only.</p></div>
+
+<div id="app" style="display:none">
+<div class="c"><h2>Make a free key</h2><div class="row"><input id="fname" placeholder="Who is it for? (optional)"><button id="free">Make free key</button></div><div id="freeOut" style="margin-top:12px"></div></div>
+<div class="c"><h2>Send a download + key by email</h2><div class="row"><input id="semail" type="email" placeholder="Their email"><input id="sname" placeholder="Name (optional)"><button id="send">Send</button></div></div>
+<div class="c"><h2>All keys</h2><div class="row" style="margin-bottom:10px"><input id="find" placeholder="Search email, name or SS-code"><button class="g" id="refresh">Refresh</button><button class="r" id="resetAll">↺ Reset ALL computers</button></div><div id="list">Loading…</div></div>
+<p class="foot">Made by David M · © 2026 iStream Live · <a href="#" id="logout" style="color:#b9b2dc">forget password</a></p>
+</div>
+
+<div class="dlg" id="dlg"><div class="c"><h2 id="dT">Are you sure?</h2><p id="dB" class="sub"></p><div class="row"><button class="g" id="dNo">Cancel</button><button class="r" id="dYes">Yes</button></div></div></div>
+</div>
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbyL1TugkhF-KfQoPZAF_NNpzKEQnlvYQtmS6B90fkdHBL9jDkI9LZI6BFSyYVF6kBuqEg/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let KEY = ''; try { KEY = localStorage.getItem('ss_admin') || ''; } catch (e) {}
+let KEYS = [];
+function msg(t, ok) { const m = $('msg'); m.textContent = t; m.className = ok ? 'ok' : 'err'; if (ok) setTimeout(() => { if (m.textContent === t) m.className = ''; }, 6000); }
+async function call(params) {
+  const u = API + '?api=admin&k=' + encodeURIComponent(KEY) + '&' + new URLSearchParams(params).toString();
+  try { const r = await fetch(u, { redirect: 'follow' }); return await r.json(); }
+  catch (e) { return { ok: false, error: 'Could not reach your Google script. Is the newest Code.gs deployed (New version)?' }; }
+}
+function ask(title, body) { return new Promise(res => { $('dT').textContent = title; $('dB').textContent = body; $('dlg').classList.add('on'); $('dYes').onclick = () => { $('dlg').classList.remove('on'); res(true); }; $('dNo').onclick = () => { $('dlg').classList.remove('on'); res(false); }; }); }
+function render() {
+  const f = $('find').value.trim().toLowerCase();
+  const L = KEYS.filter(k => !f || [k.email, k.name, k.code].join(' ').toLowerCase().includes(f));
+  $('list').innerHTML = L.length ? L.map(k => `<div class="k"><div class="top"><b>${esc(k.email)}</b><span class="code">${esc(k.code)}</span><span class="st ${esc(k.status)}">${esc(k.status)}</span></div>
+    <div class="meta">${k.name ? esc(k.name) + ' · ' : ''}$${esc(k.amount)} · ${k.date ? new Date(k.date).toLocaleDateString() : ''} · Download: ${k.download ? esc(k.download) : 'not yet'} · Computer: ${k.computer ? esc(k.computer) : 'none yet'}</div>
+    <div class="acts"><button class="g" data-a="reset" data-c="${esc(k.code)}">↺ Reset computer</button><button class="g" data-a="redl" data-c="${esc(k.code)}">⬇ Download again</button><button class="g" data-a="resend" data-c="${esc(k.code)}">✉ New code + email</button>${k.status === 'active' ? `<button class="r" data-a="disable" data-c="${esc(k.code)}">⛔ Disable</button>` : `<button class="gr" data-a="enable" data-c="${esc(k.code)}">✓ Enable</button>`}</div></div>`).join('') : '<p class="sub">No keys yet.</p>';
+}
+async function load(params) {
+  const r = await call(params || {});
+  if (!r.ok) { msg(r.error || 'Something went wrong.', false); if (/password/i.test(r.error || '')) { $('app').style.display = 'none'; $('login').style.display = 'block'; } return r; }
+  KEYS = r.keys || []; render(); if (r.msg) msg('✓ ' + r.msg, true);
+  $('login').style.display = 'none'; $('app').style.display = 'block'; return r;
+}
+$('go').onclick = async () => { KEY = $('pw').value.trim(); if (!KEY) return msg('Type your admin word first.', false); const r = await load(); if (r.ok) { try { localStorage.setItem('ss_admin', KEY); } catch (e) {} } };
+$('pw').onkeydown = e => { if (e.key === 'Enter') $('go').click(); };
+$('refresh').onclick = () => load();
+$('find').oninput = render;
+$('free').onclick = async () => { $('free').disabled = true; const r = await load({ act: 'free', name: $('fname').value }); $('free').disabled = false; if (r.ok) { const code = (r.msg || '').replace('Free key: ', ''); $('freeOut').innerHTML = `<div class="big">${esc(code)}</div><button class="g" id="cp" style="margin-top:8px">Copy</button>`; $('cp').onclick = () => navigator.clipboard.writeText(code).then(() => msg('✓ Copied', true)); } };
+$('send').onclick = async () => { if (!$('semail').value.trim()) return msg('Type their email first.', false); $('send').disabled = true; await load({ act: 'send', email: $('semail').value, name: $('sname').value }); $('send').disabled = false; };
+$('resetAll').onclick = async () => { if (await ask('Reset ALL computers?', 'Every key will be freed and can be activated again on one computer. Apps already unlocked keep working until their next check.')) load({ act: 'resetall' }); };
+$('list').onclick = async e => { const b = e.target.closest('button[data-a]'); if (!b) return; const a = b.dataset.a, c = b.dataset.c;
+  if ((a === 'disable' || a === 'resend') && !(await ask(a === 'disable' ? 'Disable ' + c + '?' : 'Send a new code?', a === 'disable' ? 'The app using this key will lock at its next check.' : 'The old code ' + c + ' will stop working.'))) return;
+  b.disabled = true; await load({ act: a, code: c }); };
+$('logout').onclick = e => { e.preventDefault(); try { localStorage.removeItem('ss_admin'); } catch (x) {} KEY = ''; $('app').style.display = 'none'; $('login').style.display = 'block'; };
+if (KEY) load(); 
+}
+</script></body></html>
