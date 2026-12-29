@@ -353,7 +353,7 @@ function escape_(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', 
 
 /** Test without spending money: press Run ▶ testCoffee — the real email goes to YOUR Google account. */
 function testCoffee() {
-  const fake = { type: 'donation.created', data: { supporter_email: Session.getEffectiveUser().getEmail(), supporter_name: 'Test', amount: 5, support_id: 'test-' + Date.now() } };
+  const fake = { type: 'donation.created', data: { supporter_email: Session.getEffectiveUser().getEmail(), supporter_name: 'Test', amount: 10, support_id: 'test-' + Date.now() } };
   const res = doPost({ parameter: { k: CONFIG.WEBHOOK_KEY }, postData: { contents: JSON.stringify(fake) } });
   Logger.log(res.getContent());
 }
