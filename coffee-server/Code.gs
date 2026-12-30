@@ -15,7 +15,7 @@
 const CONFIG = {
   PRODUCT: 'Scripture Studio',
   // Secret word for the Buy Me a Coffee webhook (already made for you — run showLinks to get the full webhook link).
-  WEBHOOK_KEY: 'ss-MvP9JjlOoEYRhoOgkdycSv',
+  WEBHOOK_KEY: 'PUT_YOUR_SECRET_ADMIN_WORD_HERE',
   MIN_AMOUNT: 10,                      // smallest support (in dollars) that unlocks the download
   PRICES: '$10, $25 or $40',           // shown on your share page
   // Installers: nothing to fill in. Just upload the .dmg and the .exe into the Drive folder
