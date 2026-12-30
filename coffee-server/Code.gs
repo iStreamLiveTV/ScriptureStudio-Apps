@@ -29,6 +29,11 @@ const CONFIG = {
   // The script then checks for new coffees by itself every 5 minutes.
   BMC_TOKEN: 'PASTE_YOUR_TOKEN_HERE',
   OWNER_EMAIL: 'me',                   // 'me' = your Google account email gets a note for every coffee and unlock ('' = off)
+  // Newest app versions. Change these after you upload new installers to the Drive folder —
+  // every installed app then shows "Update ready" and downloads it in one click.
+  LATEST_FREE: '1.1.0',
+  LATEST_PRO: '1.1.0',
+  UPDATE_NOTES: 'New: Videos — play MP4, MOV and GIF on the projector and the stream, loop them or make a playlist.',
 };
 // ──────────────────────────────────────────────────────────────────────
 
@@ -187,6 +192,15 @@ function adminApi_(q) {
     let msg = '';
     if (act === 'free') { const c = issue_(String(q.email || '').trim().toLowerCase() || ('free-' + Date.now() + '@key'), String(q.name || 'Free key'), 0, 'free-' + Date.now(), 'free key', true); msg = 'Free key: ' + c; }
     else if (act === 'send') { const em = String(q.email || '').trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return json_({ ok: false, error: 'That email does not look right.' }); msg = 'Sent to ' + em + ' — code ' + issue_(em, String(q.name || ''), 0, 'hand-' + Date.now(), 'sent by hand'); }
+    else if (act === 'updateall') {
+      let sent = 0, skipped = 0;
+      rows_().forEach((v, i) => {
+        const em = String(v[C['Email'] - 1] || ''), st = String(v[C['Status'] - 1]);
+        if (st !== 'active' || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) || /@key$/.test(em)) { skipped++; return; }
+        try { sendUpdate_(em, v[C['Name'] - 1], v[C['Unlock code'] - 1], i + 2); sent++; } catch (e) { skipped++; }
+      });
+      msg = 'Update email sent to ' + sent + ' people' + (skipped ? ' (' + skipped + ' skipped: free keys, disabled or no email)' : '') + '.';
+    }
     else if (act === 'resetall') { const sh = sheet_(), n = sh.getLastRow() - 1; if (n > 0) { sh.getRange(2, C['Computer'], n, 1).clearContent(); sh.getRange(2, C['Machine ID'], n, 1).clearContent(); sh.getRange(2, C['Activated at'], n, 1).clearContent(); } msg = 'All ' + Math.max(n, 0) + ' keys reset — each can be activated again on one computer.'; }
     else if (act !== 'list') {
       const r = row(); if (!r) return json_({ ok: false, error: 'Code not found.' });
@@ -203,12 +217,45 @@ function adminApi_(q) {
 }
 
 /** Called by the Keys-Admin page. */
+// A fresh one-time download link for a code that is already active (used by updates).
+function freshLink_(n) {
+  const token = rand_(28, 'abcdefghijkmnpqrstuvwxyz23456789');
+  set_(n, 'Token', token); ['Download used', 'Downloaded at', 'Download link', 'Link expires'].forEach(c => set_(n, c, ''));
+  return token;
+}
+// The app's "Download update" button opens ?u=CODE → straight to a new one-time download.
+function update_(q) {
+  const code = String(q.u || '').trim().toUpperCase();
+  let token = '';
+  if (/^SS-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try { const r = findRow_('Unlock code', code); if (r && String(r.v[C['Status'] - 1]) === 'active') token = freshLink_(r.n); }
+    finally { lock.releaseLock(); }
+  }
+  if (!token) {
+    const t = HtmlService.createTemplateFromFile('Landing'); t.cfg = CONFIG;
+    return t.evaluate().setTitle('Update ' + CONFIG.PRODUCT).addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  }
+  const t = HtmlService.createTemplateFromFile('Download'); t.token = token; t.code = ''; t.mode = 'download'; t.cfg = CONFIG; return page_(t);
+}
+function sendUpdate_(email, name, code, n) {
+  const dl = url_() + '?d=' + freshLink_(n);
+  MailApp.sendEmail({ to: email, name: 'iStream Live', subject: `${CONFIG.PRODUCT} ${CONFIG.LATEST_FREE} is ready — update`,
+    htmlBody: `<div style="font-family:Arial,sans-serif;max-width:560px;color:#111"><h2 style="margin:0 0 6px">${CONFIG.PRODUCT} ${CONFIG.LATEST_FREE} is ready</h2>
+    <p>${escape_(CONFIG.UPDATE_NOTES)}</p>
+    <p style="margin:22px 0"><a href="${dl}" style="background:#7c5cff;color:#fff;padding:14px 22px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:16px">⬇ Download the update</a></p>
+    <p style="font-size:13px;color:#555">Install it over the old one — your songs, pictures, settings and unlock code (<b>${code}</b>) stay. This link works one time.</p>
+    <p style="font-size:13px;color:#555">— David M · iStream Live</p></div>`,
+    body: `${CONFIG.PRODUCT} ${CONFIG.LATEST_FREE} is ready.\n${CONFIG.UPDATE_NOTES}\nDownload (one time): ${dl}\nYour unlock code stays: ${code}` });
+}
 function adminRun(p) { return JSON.parse(adminApi_(p || {}).getContent()); }
 
 // ─────────────── 2) pages + 3) the app's unlock check ───────────────
 function doGet(e) {
   const q = (e && e.parameter) || {};
+  if (q.api === 'version') return json_({ ok: true, free: CONFIG.LATEST_FREE, pro: CONFIG.LATEST_PRO, version: CONFIG.LATEST_FREE, notes: CONFIG.UPDATE_NOTES });
   if (q.api === 'admin') return adminApi_(q);
+  if (q.u !== undefined) return update_(q);
   if (q.api) return api_(q);
   if (q.admin !== undefined) {                                   // your private keys page:  YOUR_LINK?admin
     const t = HtmlService.createTemplateFromFile('Keys-Admin'); t.key = q.admin === CONFIG.WEBHOOK_KEY ? q.admin : '';

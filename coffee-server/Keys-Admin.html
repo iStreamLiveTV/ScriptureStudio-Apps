@@ -27,6 +27,7 @@ button.g{background:#3a3460;color:#fff}button.r{background:#8a2433;color:#fff}bu
 <div id="app" style="display:none">
 <div class="c"><h2>Make a free key</h2><div class="row"><input id="fname" placeholder="Who is it for? (optional)"><button id="free">Make free key</button></div><div id="freeOut" style="margin-top:12px"></div></div>
 <div class="c"><h2>Send a download + key by email</h2><div class="row"><input id="semail" type="email" placeholder="Their email"><input id="sname" placeholder="Name (optional)"><button id="send">Send</button></div></div>
+<div class="c"><h2>Send the update to everyone</h2><p class="sub" style="margin:0 0 10px">After you upload new installers to the Drive folder (and change LATEST_FREE in Code.gs), this emails every buyer a fresh one-time download link. Their unlock code stays the same.</p><button id="upd">📣 Email the update to everyone</button></div>
 <div class="c"><h2>All keys</h2><div class="row" style="margin-bottom:10px"><input id="find" placeholder="Search email, name or SS-code"><button class="g" id="refresh">Refresh</button><button class="r" id="resetAll">↺ Reset ALL computers</button></div><div id="list">Loading…</div></div>
 <p class="foot">Made by David M · © 2026 iStream Live · <a href="#" id="logout" style="color:#b9b2dc">forget password</a></p>
 </div>
@@ -63,6 +64,7 @@ $('refresh').onclick = () => load();
 $('find').oninput = render;
 $('free').onclick = async () => { $('free').disabled = true; const r = await load({ act: 'free', name: $('fname').value }); $('free').disabled = false; if (r.ok) { const code = (r.msg || '').replace('Free key: ', ''); $('freeOut').innerHTML = `<div class="big">${esc(code)}</div><button class="g" id="cp" style="margin-top:8px">Copy</button>`; $('cp').onclick = () => navigator.clipboard.writeText(code).then(() => msg('✓ Copied', true)); } };
 $('send').onclick = async () => { if (!$('semail').value.trim()) return msg('Type their email first.', false); $('send').disabled = true; await load({ act: 'send', email: $('semail').value, name: $('sname').value }); $('send').disabled = false; };
+$('upd').onclick = async () => { if (await ask('Email the update to everyone?', 'Every active buyer gets a new one-time download link by email.')) { $('upd').disabled = true; await load({ act: 'updateall' }); $('upd').disabled = false; } };
 $('resetAll').onclick = async () => { if (await ask('Reset ALL computers?', 'Every key will be freed and can be activated again on one computer. Apps already unlocked keep working until their next check.')) load({ act: 'resetall' }); };
 $('list').onclick = async e => { const b = e.target.closest('button[data-a]'); if (!b) return; const a = b.dataset.a, c = b.dataset.c;
   if ((a === 'disable' || a === 'resend') && !(await ask(a === 'disable' ? 'Disable ' + c + '?' : 'Send a new code?', a === 'disable' ? 'The app using this key will lock at its next check.' : 'The old code ' + c + ' will stop working.'))) return;
